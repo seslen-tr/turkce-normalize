@@ -133,6 +133,35 @@ normalize("KENTGIS açılıyor.", telaffuz=sozluk)    # 'kent cis açılıyor.'
 
 Eşleşme büyük/küçük harf duyarsızdır; ek almış kelimeler (`APIyi`) bölünmez.
 
+### Okunuşu doğrulama
+
+`dogrula(kaynak, okunus)` okunuştaki sayıları, ayları, lira ve kuruşu, "yüzde" ve "eksi"yi yeniden değere çevirir ve
+kaynaktaki rakamlarla karşılaştırır. Kelime seçimine bakmaz, referans okunuş istemez. Sayıları bir dil modeline
+yazdırıyorsan, okunuş tutmadığında `normalize()` okunuşuna dönmek için kullanılır:
+
+```python
+from turkce_normalize import dogrula
+
+dogrula("Borcunuz 3.250 TL.", "Borcunuz üç bin iki yüz elli lira.")   # True
+dogrula("Borcunuz 3.250 TL.", "Borcunuz üç iki yüz elli lira.")       # False
+dogrula("Saat 14:30'da.", "Saat on dört buçukta.")                    # True
+
+okunus = llm_okunusu(metin)
+if not dogrula(metin, okunus):
+    okunus = normalize(metin)
+```
+
+Bilinen sınırları (yabancı para birimlerinin alt birimleri, gruplanabilen düz rakam dizileri, kesirler ve Roma
+rakamları) `turkce_normalize/dogrula/__init__.py` dosyasının başında yazılı.
+
+Ölçüm: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench) üzerinde bench'in kabul ettiği
+111 okunuşun hiçbiri reddedilmez; yedi sistemin sayıları yanlış 146 çıktısından 31'i kabul edilir (hepsinde
+rakamlar sırasıyla söylenmiş, yanlış olan üslup). Yeniden üretmek için:
+
+```
+python araclar/dogrula_olcu.py --bench ../tr-tts-norm-bench --sinav ../turkce-tts-sinav
+```
+
 ## Desteklenen gösterimler
 
 | Gösterim | Örnek | Okunuş |
@@ -329,8 +358,10 @@ içinde `normalizasyon_sinavi` olarak başka sistemlerin ölçülmesi için de y
 | `turkce_normalize/telaffuz.py` | gömülü CBS/yazılım telaffuz sözlüğü, yabancı adlar, `sozluk_birlestir` |
 | `turkce_normalize/cumle.py` | kısaltma farkında cümle ayırıcı (LLM akışı) |
 | `turkce_normalize/isaretler.py` | `[dur]` duraklama işaretleri |
+| `turkce_normalize/dogrula/` | `dogrula()`: okunuştaki değerleri kaynaktaki rakamlarla karşılaştırma |
 | `turkce_normalize/__main__.py` | komut satırı |
-| `tests/` | `test_parite.py`, `test_yeni.py` |
+| `araclar/dogrula_olcu.py` | `dogrula()` ölçümü: tr-tts-norm-bench ve turkce-tts-sinav |
+| `tests/` | `test_parite.py`, `test_yeni.py`, `test_belge.py`, `test_dogrula.py` |
 
 ## Kardeş projeler
 

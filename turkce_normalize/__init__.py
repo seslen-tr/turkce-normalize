@@ -12,6 +12,7 @@ rakamlarını, kesirleri, e-posta ve web adreslerini Türkçe okunuşlarına
 from .belge import okunur_metin, paragraflar, uzun_cumleyi_bol, virgulden_bol
 from .cografi import cografi_uygula
 from .cumle import CumleAyirici, cumle_akisi, cumle_akisi_async, cumleleri_ayir
+from .dogrula import dogrula
 from .isaretler import (
     EN_UZUN_DURAKLAMA, VARSAYILAN_DURAKLAMA, Parca,
     isaret_var, isaretleri_ayir, isaretleri_temizle,
@@ -32,6 +33,8 @@ __version__ = "0.1.15"
 
 __all__ = [
     "normalize",
+    # okunuş kontrolü
+    "dogrula",
     # belge (Markdown / HTML → okunur metin)
     "okunur_metin", "paragraflar", "uzun_cumleyi_bol", "virgulden_bol",
     # teknik metin

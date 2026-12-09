@@ -30,4 +30,4 @@ Issues = "https://github.com/seslen-tr/turkce-normalize/issues"
 turkce-normalize = "turkce_normalize.__main__:main"
 
 [tool.setuptools]
-packages = ["turkce_normalize"]
+packages = ["turkce_normalize", "turkce_normalize.dogrula"]

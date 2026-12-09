@@ -38,6 +38,9 @@
 
 0.1.12'deki yüzde kuralı yerine #2'deki daha kapsamlı çözüm kullanılır:
 
+- `dogrula(kaynak, okunus)`: okunuştaki sayıları, ayları, lira ve kuruşu, "yüzde" ve "eksi"yi değere çevirip
+  kaynaktaki rakamlarla karşılaştırır (`turkce_normalize/dogrula/`). LLM ile üretilen okunuşu TTS'e göndermeden
+  kontrol etmek ve `normalize()` çıktısını etiketsiz metin üstünde denemek için.
 - Yüzdede noktalı ondalık, düz sayıdaki gibi okunur: `%3.5` → "yüzde üç virgül beş", `%12.75` → "yüzde on iki
   virgül yetmiş beş". Noktadan sonra üç rakam binlik kalır (`%1.250`).
 - Sondaki yüzde işareti okunur: `15%`, `15 %` → "yüzde on beş", `2.5%` → "yüzde iki virgül beş", `10-20%` → "yüzde
