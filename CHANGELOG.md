@@ -1,7 +1,10 @@
 # Değişiklikler
 
-## Yayımlanmamış
+## 0.1.16 — okunuş kontrolü ve son kullanma tarihi: Doruk Dumlu (#4, #7)
 
+- `dogrula(kaynak, okunus)`: okunuştaki sayıları, ayları, lira ve kuruşu, "yüzde" ve "eksi"yi değere çevirip
+  kaynaktaki rakamlarla karşılaştırır (`turkce_normalize/dogrula/`). LLM ile üretilen okunuşu TTS'e göndermeden
+  kontrol etmek ve `normalize()` çıktısını etiketsiz metin üstünde denemek için.
 - Son kullanma tarihinde başı sıfırlı ay ve dört haneli yıl: `SKT: 03/27`, `03/27'ye kadar geçerli` → "üç yirmi
   yedi(ye)" (önceden "sıfır üç/yirmi yedi"), `SKT: 12/2027` → "aralık iki bin yirmi yedi" (önceden "on iki bölü iki bin
   yirmi yedi"), `SKT: 1/2030` → "ocak iki bin otuz" (önceden ölçek sanılıp "iki bin otuzda bir"), `SKT:03/27`
@@ -38,9 +41,6 @@
 
 0.1.12'deki yüzde kuralı yerine #2'deki daha kapsamlı çözüm kullanılır:
 
-- `dogrula(kaynak, okunus)`: okunuştaki sayıları, ayları, lira ve kuruşu, "yüzde" ve "eksi"yi değere çevirip
-  kaynaktaki rakamlarla karşılaştırır (`turkce_normalize/dogrula/`). LLM ile üretilen okunuşu TTS'e göndermeden
-  kontrol etmek ve `normalize()` çıktısını etiketsiz metin üstünde denemek için.
 - Yüzdede noktalı ondalık, düz sayıdaki gibi okunur: `%3.5` → "yüzde üç virgül beş", `%12.75` → "yüzde on iki
   virgül yetmiş beş". Noktadan sonra üç rakam binlik kalır (`%1.250`).
 - Sondaki yüzde işareti okunur: `15%`, `15 %` → "yüzde on beş", `2.5%` → "yüzde iki virgül beş", `10-20%` → "yüzde
