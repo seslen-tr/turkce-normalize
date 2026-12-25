@@ -29,6 +29,9 @@ izin verdiği okunuşlardan biriyse okunuş tutar:
 - "15%" "%15" gibi okunur ("yüzde on beş");
 - "2,5 milyon" → "iki buçuk milyon" ya da "iki milyon beş yüz bin", "2 bin 240" → "iki bin iki yüz kırk".
 
+Rakamla yazılmış açık bir sıra sayısı sıra ekiyle söylenmelidir: "3. taksit" ve "3'üncü" için "üç taksit" tutmaz (bkz.
+``sira.py``). Bu adım yalnız reddeder, bir okunuşu kabul ettirmez.
+
 Bir tutar tek sayı olarak söylenmelidir: "3.250", "1.250,50", "250 TL", "%15", "3 bin". "üç iki yüz elli lira" (3 ve
 250) "3.250 TL" ile tutmaz. Tarihin ve saatin parçaları ("05.02.2027", "10:15") ayrı sayılardır; birleştirilemezler
 ("14.03.1988" "on dört milyon otuz bir bin..." değildir). Okunuşta rakam, "%" ya da para simgesi kalırsa okunuş
@@ -54,10 +57,17 @@ Bilinen sınırlar:
   "Kendisine") doğru okunuş reddedilir. Hata hep red yönündedir, yanlış bir tutarı kabul ettirmez.
 - Boşlukla ayrılmış sayılarda "beş yüz otuz iki yüz yirmi üç" hem 532 ve 123 hem 530 ve 223 sayılır; konuşmada da
   ikisi aynı duyulur. En çok sekiz böyle "yüz"ün iki okunuşu denenir.
-- Okunuşun üslubuna bakmaz, değerlere bakar: sıra sayısı yerine asıl sayı ("3. taksit" → "üç taksit"), bir kodun
-  başka gruplanışı ("7340 1129" → "yedi bin üç yüz kırk, bin yüz yirmi dokuz"), ISO tarihin yıl başta okunması ve
-  sayılar arasında kalan "/" ("beş/on iki"; ``normalize()`` "15/03"ü böyle okur) kabul edilir. Bunlarda bütün
-  rakamlar sırasıyla söylenmiştir.
+- Sıra eki yalnız biçimden belli olan sıra sayılarında aranır. Şunlarda asıl sayı da kabul edilir: büyük harften ya da
+  virgülden önce ("3. Taksit", "1., 2. ve 3."), satır sonunda, boşluksuz yazımda ("3.taksit", "3.sü"), tireli
+  kelimeden önce ("3. e-fatura"), eğik çizgide ("166/1. madde"), noktasız yazılmış dört ve daha çok haneli sayıda
+  ("1382. sokak"), numaralı listede ("1. kimlik, 2. ikametgâh") ve ona benzeyen cümlede ("3. taksit ödendi, 4. ödeme
+  bekliyor"). Asıl sayı yerine söylenen sıra sayısı ("4821" → "... yirmi birinci") reddedilmez.
+- Doğru olduğu hâlde reddedilenler: sıra sayısını eksiz söyleyen okunuş ("ayın 15. günü" → "ayın on beşi", "3. kat" →
+  "kat üç") ve kısa bir sayıyla biten cümleden sonra küçük harfle başlanan metin ("Kodunuz 482. bunu paylaşmayın";
+  ``normalize()`` da burada sıra sayısı okur).
+- Okunuşun üslubuna bakmaz, değerlere bakar: bir kodun başka gruplanışı ("7340 1129" → "yedi bin üç yüz kırk, bin
+  yüz yirmi dokuz"), ISO tarihin yıl başta okunması ve sayılar arasında kalan "/" ("beş/on iki"; ``normalize()``
+  "15/03"ü böyle okur) kabul edilir. Bunlarda bütün rakamlar sırasıyla söylenmiştir.
 
 Bağımlılığı yoktur.
 """
@@ -66,6 +76,7 @@ from __future__ import annotations
 import re
 
 from .cozumleme import _parcalar, _yuru
+from .sira import siralar_tutar
 
 __all__ = ["dogrula", "degerler"]
 
@@ -83,8 +94,9 @@ def degerler(okunus: str, secimler: int = 0) -> str:
 
 
 def dogrula(kaynak: str, okunus: str) -> bool:
-    """Okunuş, kaynak metnin sayılarını (her tutarı tek sayı olarak) söylüyor mu? Rakam kalan okunuş tutmaz."""
-    if re.search(r"[\d%₺$€£]", okunus):
+    """Okunuş, kaynak metnin sayılarını (her tutarı tek sayı, her açık sıra sayısını sıra ekiyle) söylüyor mu? Rakam
+    kalan okunuş tutmaz."""
+    if re.search(r"[\d%₺$€£]", okunus) or not siralar_tutar(kaynak, okunus):
         return False
     parcalar, sayac = _parcalar(okunus), []
     desen = re.compile(_yuru(_parcalar(kaynak), soylenen=False))

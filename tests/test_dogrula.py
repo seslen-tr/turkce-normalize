@@ -4,6 +4,7 @@ dogrula(): okunuştaki değerlerin kaynaktaki rakamlarla karşılaştırılması
 Aynı değerleri söyleyen her okunuş kabul edilmeli, tek bir değeri farklı olan okunuş reddedilmeli. Bilinen sınırlar
 da test edilir; biri düzelirse test kırılır ve modül başındaki not güncellenir.
 """
+import time
 import unittest
 
 from turkce_normalize import normalize
@@ -115,6 +116,93 @@ class Degerler(unittest.TestCase):
         self.assertEqual(degerler("beş şubat iki bin yirmi yedi"), "5_2_2027")
 
 
+class SiraSayilari(unittest.TestCase):
+    """Açık bir sıra sayısı sıra ekiyle söylenir; belirsiz olanda iki okunuş da tutar."""
+
+    def test_sira_eki_eksik(self):
+        for kaynak, okunus in [
+            ("Kredinizin 3. taksiti gecikmiş.", "Kredinizin üç taksiti gecikmiş."),
+            ("Kredinizin 3. taksiti gecikmiş.", "Kredinizin üç. taksiti gecikmiş."),
+            ("Ofisimiz binanın 12. katında.", "Ofisimiz binanın on iki katında."),
+            ("Yarışmada 3'üncü oldu.", "Yarışmada üç oldu."),
+            ("Kanunun 5 inci maddesi", "Kanunun beş maddesi"),
+            ("1.000. müşterimiz", "bin müşterimiz"),
+            ("3-5. maddeler", "üç ile beş maddeler"),
+            ("2. ve 3. taksitler", "ikinci ve üç taksitler"),
+            ("Otopark -2. katta.", "Otopark eksi iki katta."),
+            ("YARIŞMADA 3'ÜNCÜ OLDU.", "YARIŞMADA ÜÇ OLDU."),
+            ("Müzik okulu (5. sınıf)", "Müzik okulu beş sınıf"),
+            ("3. taksit: 750 TL.", "üç taksit yedi yüz elli lira."),
+            ("Yarın 2027 3. taksit ödenecek.", "Yarın iki bin yirmi yedi üç taksit ödenecek."),
+            ("1. ve 2. taksit", "bir ve iki taksit"),
+            ("Plan: 1. taksit 100 TL, 2. taksit 90 TL.", "Plan: bir taksit yüz lira, iki taksit doksan lira."),
+            ("Üçüncü kez 3. taksit", "üçüncü kez üç taksit"),  # öteki "üçüncü" bunu kapatmaz
+            ("Üçüncü taksit", "üç taksit"),
+            ("5’inci kat", "beş kat"),
+            ("5\u00a0inci kat", "beş kat"),
+            ("3üncüsü", "üçü"),
+            ("Merhaba.\n\n2. taksitiniz ödendi.\n", "Merhaba. iki taksitiniz ödendi."),
+        ]:
+            with self.subTest(kaynak=kaynak, okunus=okunus):
+                self.assertFalse(dogrula(kaynak, okunus))
+
+    def test_kabul(self):
+        for kaynak, okunus in [
+            ("Kredinizin 3. taksiti gecikmiş.", "Kredinizin üçüncü taksiti gecikmiş."),
+            ("Kanunun 5 inci maddesi", "Kanunun beş inci maddesi"),  # normalize() böyle okur
+            ("1.250'nci şubemiz", "bin iki yüz ellinci şubemiz"),
+            ("100 bininci abonemiz", "yüz bininci abonemiz"),
+            ("03. taksit", "üçüncü taksit"),
+            ("0. gün", "sıfırıncı gün"),
+            ("Otopark -2. katta.", "Otopark eksi ikinci katta."),
+            ("68. nci sezon", "altmış sekizinci sezon"),
+            ("3'üncü incir festivali", "üçüncü incir festivali"),
+            ("2'nci kartınız", "iki'nci kartınız"),
+            ("YARIŞMADA 3'ÜNCÜ OLDU.", "YARIŞMADA ÜÇÜNCÜ OLDU."),
+            ("1.000.000. aracını üretti", "bir milyonuncu aracını üretti"),
+            ("10 000. ziyaretçimiz", "on bininci ziyaretçimiz"),
+            ("1., 2. ve 3. taksit", "bir., ikinci ve üçüncü taksit"),  # normalize() böyle okur
+            ("3. Noterlik", "üç noterlik"),  # büyük harften önce belirsiz
+            ("TMK 166/1. maddesi", "te me ka yüz altmış altı bölü bir maddesi"),
+        ]:
+            with self.subTest(kaynak=kaynak, okunus=okunus):
+                self.assertTrue(dogrula(kaynak, okunus))
+
+    def test_sira_sayisi_olmayan(self):
+        for kaynak, okunus in [
+            ("Kodunuz 4821. Kimseyle paylaşmayın.", "Kodunuz dört sekiz iki bir. Kimseyle paylaşmayın."),
+            ("Kodunuz 4821. bu kodu paylaşmayın", "kodunuz kırk sekiz yirmi bir. bu kodu paylaşmayın"),
+            ("Kalan adet 3. iPhone siparişiniz hazır.", "Kalan adet üç. iPhone siparişiniz hazır."),
+            ("Kalan hak 3. e-Devlet şifrenizi girin.", "Kalan hak üç. e-Devlet şifrenizi girin."),
+            ("Borcunuz ₺250. Ödemek ister misiniz?", "Borcunuz iki yüz elli lira. Ödemek ister misiniz?"),
+            ("Siparişi n11.com üzerinden verdim.", "Siparişi en on bir nokta kom üzerinden verdim."),
+            ("Kalan borcunuz 450. www.banka.com.tr adresinden ödeyin.",
+             "Kalan borcunuz dört yüz elli. banka nokta com nokta tr adresinden ödeyin."),
+            ("Belgeler:\n1. kimlik\n2. ikametgâh", "Belgeler: bir, kimlik; iki, ikametgâh"),
+            ("Belgeler: 1. kimlik, 2. ikametgâh", "Belgeler: bir, kimlik, iki, ikametgâh"),
+            ("Belgeler:\n- 1. T.C. kimlik\n- 2. ikametgâh", "Belgeler: bir, te ce kimlik; iki, ikametgâh"),
+            ("2. ikametgâh\n3. gelir belgesi", "iki, ikametgâh; üç, gelir belgesi"),
+            ("Belgeler – 1. kimlik, 2. ikametgâh", "Belgeler: bir, kimlik, iki, ikametgâh"),
+            ("(1. kimlik; 2. ruhsat ve 3. ehliyet)", "bir, kimlik; iki, ruhsat ve üç, ehliyet"),
+            ("1. uygulamayı açın. 2. Girişe basın.", "bir, uygulamayı açın. iki, girişe basın."),
+            ("Kalan hak 3. destek@banka.com adresine yazın.", "Kalan hak üç. destek et banka com adresine yazın."),
+            ("Artış %20. bu oran sabit", "artış yüzde yirmi. bu oran sabit"),
+            ("Saat 14:30. bekliyoruz", "saat on dört otuz. bekliyoruz"),
+            ("Madde 5. a) Alıcı öder.", "Madde beş. a, Alıcı öder."),
+            ("5 incir", "beş incir"),
+            ("Tarih 5. ocak 2027", "Tarih beş ocak iki bin yirmi yedi"),
+            ("Sırada 5.", "Sırada beş."),
+        ]:
+            with self.subTest(kaynak=kaynak, okunus=okunus):
+                self.assertTrue(dogrula(kaynak, okunus))
+
+
+    def test_uzun_ek_yavaslatmaz(self):
+        bas = time.perf_counter()
+        dogrula("3'üncü" + "ın" * 40 + "x", "üç " + "ıncı" + "ın" * 40 + "x")
+        self.assertLess(time.perf_counter() - bas, 1)
+
+
 class NormalizeCiktisi(unittest.TestCase):
     """README'deki örneklerin normalize() okunuşları kontrolden geçer."""
 
@@ -154,7 +242,6 @@ class BilinenSinirlar(unittest.TestCase):
         self.assertTrue(dogrula("530 223", "beş yüz otuz iki yüz yirmi üç"))
 
     def test_uslup_denetlenmez(self):
-        self.assertTrue(dogrula("Kredinizin 3. taksiti", "Kredinizin üç. taksiti"))
         self.assertTrue(
             dogrula("Kargo numaranız 7340 1129", "Kargo numaranız yedi bin üç yüz kırk, bin yüz yirmi dokuz")
         )
