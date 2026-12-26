@@ -151,11 +151,14 @@ if not dogrula(metin, okunus):
     okunus = normalize(metin)
 ```
 
+Açık bir sıra sayısı sıra ekiyle söylenmelidir: `dogrula("3. taksit ödendi.", "üç taksit ödendi.")` False döner. Büyük
+harften önce ("3. Taksit") asıl sayı da kabul edilir.
+
 Bilinen sınırları (yabancı para birimlerinin alt birimleri, gruplanabilen düz rakam dizileri, kesirler ve Roma
 rakamları) `turkce_normalize/dogrula/__init__.py` dosyasının başında yazılı.
 
 Ölçüm: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench) üzerinde bench'in kabul ettiği
-111 okunuşun hiçbiri reddedilmez; yedi sistemin sayıları yanlış 146 çıktısından 31'i kabul edilir (hepsinde
+111 okunuşun hiçbiri reddedilmez; yedi sistemin sayıları yanlış 146 çıktısından 23'ü kabul edilir (hepsinde
 rakamlar sırasıyla söylenmiş, yanlış olan üslup). Yeniden üretmek için:
 
 ```

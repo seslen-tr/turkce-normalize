@@ -63,7 +63,7 @@ def yanlis_kabul_nedeni(cikti, beklenen):
     if re.search(r"\d", cikti):
         return "okunuşta rakam kalmış"
     if degerler(cikti) == degerler(beklenen):
-        return "değerler beklenenle aynı (kelime seçimi: sıra sayısı, ek, simge)"
+        return "değerler beklenenle aynı (kelime seçimi, ek, simge)"
     if degerler(cikti).replace("_", "") == degerler(beklenen).replace("_", ""):
         return "rakam grupları farklı okunmuş (kod sayı gibi, gruplar birleşmiş ya da bölünmüş)"
     return "diğer"

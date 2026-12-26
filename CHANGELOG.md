@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## Yayımlanmamış
+
+- `dogrula()`: açık bir sıra sayısı sıra ekiyle söylenmezse okunuş tutmaz: "3. taksit", "3'üncü", "5 inci" için "üç
+  taksit", "üç", "beş" (önceden kabul ediliyordu). Büyük harften önce, eğik çizgide ve numaralı listede iki okunuş da
+  tutar (`turkce_normalize/dogrula/sira.py`).
+
 ## 0.1.16 — okunuş kontrolü ve son kullanma tarihi: Doruk Dumlu (#4, #7)
 
 - `dogrula(kaynak, okunus)`: okunuştaki sayıları, ayları, lira ve kuruşu, "yüzde" ve "eksi"yi değere çevirip
