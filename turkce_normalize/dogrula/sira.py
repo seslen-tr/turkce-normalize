@@ -21,8 +21,9 @@ _NOKTALI = re.compile(_ONU_BOS + r"(\d{1,3}(?:\.\d{3}){0,4})\.[ \u00a0]+([a-zç�
 # "3'üncü", "3üncü", "5 inci", "68. nci"
 _EKLI = re.compile(_ONU_BOS + rf"(\d{{1,3}}(?:\.\d{{3}}){{1,4}}|\d{{1,15}})\.?[ \u00a0]?['’]?({_SIRA_EKI}[^\W\d_]*)")
 # Numaralı liste maddesi: satır başında ya da noktalama, "ve", "veya"dan sonra. "1. ve 2. taksit" madde değildir.
+# "\s\W*" ve {0,60}: "\s+\W*" ve sınırsız "*" uzun boşluk, "- - -" ve "(((" dizilerinde karesel yavaşlıyordu.
 _MADDE = re.compile(
-    r"(?:^|[\n.:;,(–-]|\bve|\bveya)[ \u00a0\t•*(>-]*(?<!\d)(\d{1,2})\.\s+(?!(?:ve|veya|ile|ila)\b)\W*(\w+)"
+    r"(?:^|[\n.:;,(–-]|\bve|\bveya)[ \u00a0\t•*(>-]{0,60}(?<!\d)(\d{1,2})\.\s(?!\s*(?:ve|veya|ile|ila)\b)\W*(\w+)"
 )
 
 
@@ -33,9 +34,10 @@ def _sira_ekli(ek: str) -> bool:
 
 def _soylenenler(metin: str) -> Counter:
     """Sıra ekli sayı kelimelerinin değerleri: "on ikinci ve yüzüncü" → 2 ve 100. Ek ayrı da yazılabilir ("beş inci",
-    "beş'inci"); normalize() "5 inci"yi böyle okur."""
+    "beş'inci"); normalize() "5 inci"yi böyle okur. Rakamlar da ayrı kelimedir: "birlikte 50 inci"de "inci"
+    "birlikte"nin eki değildir."""
     degerler: Counter = Counter()
-    kelimeler = re.findall(r"[^\W\d_]+", turkce_kucuk(metin))
+    kelimeler = re.findall(r"\d+|[^\W\d_]+", turkce_kucuk(metin))
     for kelime, sonraki in zip(kelimeler, kelimeler[1:] + [""]):
         bilgi = _kelime(kelime)
         if bilgi and bilgi[0] in ("birler", "onlar", "yuzler", "olcek") \

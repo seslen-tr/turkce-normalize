@@ -1,10 +1,12 @@
 # Değişiklikler
 
-## Yayımlanmamış
+## 0.1.17 — sıra sayısı kontrolü: Doruk Dumlu (#8)
 
 - `dogrula()`: açık bir sıra sayısı sıra ekiyle söylenmezse okunuş tutmaz: "3. taksit", "3'üncü", "5 inci" için "üç
   taksit", "üç", "beş" (önceden kabul ediliyordu). Büyük harften önce, eğik çizgide ve numaralı listede iki okunuş da
   tutar (`turkce_normalize/dogrula/sira.py`).
+- Ek kendi sayısıyla eşleşir: "ile birlikte 50 inci maddedeki" için "ellinci" tutar; "bir(likte)" ile "inci" "birinci"
+  sayılmaz.
 
 ## 0.1.16 — okunuş kontrolü ve son kullanma tarihi: Doruk Dumlu (#4, #7)
 

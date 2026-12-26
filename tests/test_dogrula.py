@@ -141,6 +141,7 @@ class SiraSayilari(unittest.TestCase):
             ("5’inci kat", "beş kat"),
             ("5\u00a0inci kat", "beş kat"),
             ("3üncüsü", "üçü"),
+            ("bu yüzden 3 üncü kez", "bu yüzden üç kez"),
             ("Merhaba.\n\n2. taksitiniz ödendi.\n", "Merhaba. iki taksitiniz ödendi."),
         ]:
             with self.subTest(kaynak=kaynak, okunus=okunus):
@@ -164,6 +165,9 @@ class SiraSayilari(unittest.TestCase):
             ("1., 2. ve 3. taksit", "bir., ikinci ve üçüncü taksit"),  # normalize() böyle okur
             ("3. Noterlik", "üç noterlik"),  # büyük harften önce belirsiz
             ("TMK 166/1. maddesi", "te me ka yüz altmış altı bölü bir maddesi"),
+            ("yüklenici ile birlikte 50 inci maddedeki", "yüklenici ile birlikte ellinci maddedeki"),
+            ("bu yüzden 3 üncü kez", "bu yüzden üçüncü kez"),  # "yüzden" + "üncü" = "yüzüncü" değildir
+            ("biri 5'inci katta", "biri beşinci katta"),
         ]:
             with self.subTest(kaynak=kaynak, okunus=okunus):
                 self.assertTrue(dogrula(kaynak, okunus))
@@ -201,6 +205,13 @@ class SiraSayilari(unittest.TestCase):
         bas = time.perf_counter()
         dogrula("3'üncü" + "ın" * 40 + "x", "üç " + "ıncı" + "ın" * 40 + "x")
         self.assertLess(time.perf_counter() - bas, 1)
+
+    def test_uzun_dizi_yavaslatmaz(self):
+        for dizi in (" ", "\n", "\t", "- ", "("):
+            with self.subTest(dizi=dizi):
+                bas = time.perf_counter()
+                self.assertTrue(dogrula("1." + dizi * 8000, "bir"))
+                self.assertLess(time.perf_counter() - bas, 1)
 
 
 class NormalizeCiktisi(unittest.TestCase):
