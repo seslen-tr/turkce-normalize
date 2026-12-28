@@ -280,7 +280,7 @@ def bulunma_eki(kelime: str) -> str:
 
 #: Para birimi yazımı -> (birim, alt birim). "Avro" TDK yazımı ve resmî kullanım ("euro" değil).
 PARA_BIRIMLERI = {
-    "₺": ("lira", "kuruş"), "TL": ("lira", "kuruş"), "lira": ("lira", "kuruş"),
+    "₺": ("lira", "kuruş"), "TL": ("lira", "kuruş"), "TRY": ("lira", "kuruş"), "lira": ("lira", "kuruş"),
     "$": ("dolar", "sent"), "USD": ("dolar", "sent"), "dolar": ("dolar", "sent"),
     "€": ("avro", "sent"), "EUR": ("avro", "sent"), "avro": ("avro", "sent"),
     "£": ("sterlin", "peni"), "GBP": ("sterlin", "peni"), "sterlin": ("sterlin", "peni"),
@@ -288,8 +288,11 @@ PARA_BIRIMLERI = {
 _PARA_EKI = r"(?:['’]([a-zA-ZçğıöşüÇĞİÖŞÜ]+))?"
 # Ardında birim: "1.250,50 TL", "2450.75 $", "25 €'ya". Kesmeden sonraki ek yazılan birime göredir (TL'den = "tele"
 # göre); okunuşta son sözcüğe uydurulur.
-_PARA_ARDINDA = re.compile(r"\b([\d.]+?)(?:,(\d{1,2}))?\s?(₺|[$€£]|(?:TL|USD|EUR|GBP|lira|dolar|avro|sterlin)\b)"
-                           + _PARA_EKI, re.ASCII)
+_PARA_BIRIMI = r"\s?(₺|[$€£]|(?:TL|TRY|USD|EUR|GBP|lira|dolar|avro|sterlin)\b)" + _PARA_EKI
+_PARA_ARDINDA = re.compile(r"\b([\d.]+?)(?:,(\d{1,2}))?" + _PARA_BIRIMI, re.ASCII)
+# "42,8512 TRY": kur, birim fiyat. Tam kısım düzgün bir sayı değilse ("%50,1500 TL", "3.5,1200 TL") dokunulmaz.
+_PARA_UZUN_ONDALIK = re.compile(r"(?<![\w.,/%₺$€£])(?<![%₺$€£]\s)(0|[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d*),(\d{3,})"
+                                + _PARA_BIRIMI, re.ASCII)
 # Önünde simge: "$100", "€1.250,50", "$2,450.75" (İngilizce yazım), "£5'a"
 _PARA_ONUNDE = re.compile(r"(?<![\w$€£₺])([$€£₺])\s?(\d(?:[\d.,]*\d)?)" + _PARA_EKI)
 _INGILIZCE_TUTAR = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?")
@@ -305,10 +308,12 @@ def tutar_oku(tam: str, kurus: str, birim: str, ek: str = "") -> str:
     """("1.250", "5", "TL") -> "bin iki yüz elli lira elli kuruş", ("2450.75", "", "$") -> "iki bin dört yüz elli
     dolar yetmiş beş sent", ("0", "99", "€") -> "doksan dokuz sent" (sıfır ana birim söylenmez)."""
     ana, alt = PARA_BIRIMLERI[birim]
-    # "2450.75 TL": noktadan sonra 1-2 rakam binlik grup olamaz, İngilizce usulü kuruştur (önceden 245.075 lira)
-    noktali = re.fullmatch(r"(\d+)\.(\d{1,2})", tam)
+    # "2450.75 TL", "42.8512 TRY": noktadan sonra 1-2 ya da 4+ rakam binlik grup olamaz (önceden 245.075 lira)
+    noktali = re.fullmatch(r"(\d+)\.(\d{1,2}|\d{4,})", tam)
     if noktali and not kurus:
         tam, kurus = noktali.groups()
+    if len(kurus) > 2:  # "42,8512 TRY", "$3,14159": kuruş değil ondalık sayı
+        return ek_ekle(f"{ondalik_oku(sayiyi_coz(tam), kurus)} {ana}", ek)
     if kurus and len(kurus) == 1:
         kurus += "0"  # "1,5 TL" bir lira elli kuruştur, beş kuruş değil
     deger = sayiyi_coz(tam)
@@ -326,16 +331,15 @@ def _onunde_oku(e: re.Match) -> str:
         tam, _, kurus = tutar.rpartition(",") if "," in tutar else (tutar, "", "")
     if not re.fullmatch(r"[\d.]+", tam):
         return e.group(0)
-    if len(kurus) > 2:  # "$3,14159": tutar değil ondalık sayı
-        okunus = f"{ondalik_oku(sayiyi_coz(tam), kurus)} {PARA_BIRIMLERI[birim][0]}"
-        return ek_ekle(okunus, ek)
     return tutar_oku(tam, kurus, birim, ek)
 
 
 def para_oku(metin: str) -> str:
     """Tutarları okur: "1.250,50 ₺" -> "bin iki yüz elli lira elli kuruş", "$100'den" -> "yüz dolardan",
     "25 €" -> "yirmi beş avro", "10,5 GBP" -> "on sterlin elli peni"."""
-    m = _PARA_ARDINDA.sub(lambda e: tutar_oku(e.group(1), e.group(2) or "", e.group(3), e.group(4) or ""), metin)
+    m = metin
+    for desen in (_PARA_UZUN_ONDALIK, _PARA_ARDINDA):
+        m = desen.sub(lambda e: tutar_oku(e.group(1), e.group(2) or "", e.group(3), e.group(4) or ""), m)
     # "₺10,7 milyon" -> "10,7 milyon lira"; sayıyı sonra ondalık ya da tam sayı kuralı okur.
     m = _PARA_ONUNDE_OLCEKLI.sub(lambda e: f"{e.group(2)} {ek_ekle(PARA_BIRIMLERI[e.group(1)][0], e.group(3) or '')}",
                                  m)

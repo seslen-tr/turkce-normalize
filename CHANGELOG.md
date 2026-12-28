@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- `TRY`, `TL` gibi okunur: `3.250,50 TRY` → "üç bin iki yüz elli lira elli kuruş" (önceden "üç bin iki yüz elli
+  virgül elli tereye"), `100 TRY'den` → "yüz liradan", `USD/TRY` → "dolar/lira".
+- Ardında para birimi olan ve ikiden çok ondalığı olan sayı (kur, birim fiyat) ondalık okunur: `42,8512 TL` → "kırk iki
+  virgül sekiz bin beş yüz on iki lira" (önceden "kırk iki,sekiz bin…"), `42.8512 TL` (önceden 428.512 lira).
 - Ekli sayının eksisi okunuyor: `Hava -5'e düştü` → "eksi beşe" (önceden "beşe"), `-1'inci kat` → "eksi birinci kat".
   0.1.18'in bozduğu `-2 nci kat` ve `-1., -2. ve -3. katlar` da düzeldi. Bu kalıpların dışında
   tire eskisi gibi okunmaz: `-7'de gel`.

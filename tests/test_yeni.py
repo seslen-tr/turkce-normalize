@@ -397,6 +397,17 @@ class ParaEki(unittest.TestCase):
         self.assertEqual(normalize("200 TL'nin"), "iki yüz liranın")
         self.assertEqual(normalize("5 ₺'den"), "beş liradan")
 
+    def test_try(self):
+        self.assertEqual(normalize("3.250,50 TRY"), "üç bin iki yüz elli lira elli kuruş")
+        self.assertEqual(normalize("100 TRY'den"), "yüz liradan")
+        self.assertEqual(normalize("USD/TRY kuru"), "dolar/lira kuru")
+
+    def test_uzun_ondalik(self):
+        # ikiden çok ondalık kuruş değildir (kur, kWh fiyatı)
+        self.assertEqual(normalize("42,8512 TRY'den"), "kırk iki virgül sekiz bin beş yüz on iki liradan")
+        self.assertEqual(normalize("42.8512 TL"), "kırk iki virgül sekiz bin beş yüz on iki lira")
+        self.assertEqual(normalize("0,0025 USD"), "sıfır virgül sıfır sıfır yirmi beş dolar")
+
     def test_kurus(self):
         self.assertEqual(normalize("10,50 TL'den"), "on lira elli kuruştan")
         self.assertEqual(normalize("5,25 TL'yi"), "beş lira yirmi beş kuruşu")

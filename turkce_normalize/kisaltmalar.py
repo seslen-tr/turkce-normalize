@@ -10,7 +10,7 @@ KISALTMALAR = {
     "Sn.": "sayın", "No.": "numara", "Tel.": "telefon", "Fax.": "faks",
     "Mah.": "mahallesi", "Cad.": "caddesi", "Sok.": "sokak", "Apt.": "apartmanı",
     "vb.": "ve benzeri", "vs.": "vesaire", "vd.": "ve diğerleri", "bkz.": "bakınız",
-    "örn.": "örneğin", "TL": "lira", "USD": "dolar", "EUR": "avro", "GBP": "sterlin",
+    "örn.": "örneğin", "TL": "lira", "TRY": "lira", "USD": "dolar", "EUR": "avro", "GBP": "sterlin",
     "₺": "lira", "$": "dolar", "€": "avro", "£": "sterlin",  # sayısız simge: "1,5 milyon $"
     # "te ce" ayrık okununca tanıyıcı "100." yazıyordu; bitişik "tece" "TC" (21.11.2026)
     "T.C.": "tece", "TCKN": "tece kimlik numarası", "IBAN": "i ban",

@@ -176,7 +176,7 @@ python araclar/dogrula_olcu.py --bench ../tr-tts-norm-bench --sinav ../turkce-tt
 | Büyük harften önce | `2. Dünya Savaşı`, `Kanunun 5. Maddesi` | ikinci Dünya Savaşı, Kanunun beşinci Maddesi |
 | Sıra sayısı dizisi | `1., 2. ve 3. kat` | birinci, ikinci ve üçüncü kat |
 | Ekli sıra sayısı | `3.sü`, `1.liği`, `Türkiye 2.si` | üçüncüsü, birinciliği, Türkiye ikincisi |
-| Para | `1.250,50 ₺`, `2.360 TL` | bin iki yüz elli lira elli kuruş |
+| Para | `1.250,50 ₺`, `2.360 TL`, `100 TRY` | bin iki yüz elli lira elli kuruş |
 | Döviz | `25 €`, `$100'den`, `10,5 GBP` | yirmi beş avro, yüz dolardan, on sterlin elli peni |
 | Ölçekli tutar | `₺10,7 milyon`, `$1,5 milyar` | on virgül yedi milyon lira, bir virgül beş milyar dolar |
 | Yüzde | `%18`, `% 18,5`, `%3.5`, `15%` | yüzde on sekiz |
