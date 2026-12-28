@@ -401,6 +401,7 @@ class ParaEki(unittest.TestCase):
         self.assertEqual(normalize("3.250,50 TRY"), "üç bin iki yüz elli lira elli kuruş")
         self.assertEqual(normalize("100 TRY'den"), "yüz liradan")
         self.assertEqual(normalize("USD/TRY kuru"), "dolar/lira kuru")
+        self.assertEqual(normalize("Bakiyeniz 100. TRY olarak"), normalize("Bakiyeniz 100. TL olarak"))
 
     def test_uzun_ondalik(self):
         # ikiden çok ondalık kuruş değildir (kur, kWh fiyatı)

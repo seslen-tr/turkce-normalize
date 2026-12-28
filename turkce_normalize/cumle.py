@@ -128,7 +128,7 @@ async def cumle_akisi_async(akis: AsyncIterable[str], min_uzunluk: int = MIN_UZU
 # (Unicode'un metinde kullanılmayan karakteri) tutulur. Belli olmayan sıra sayısı kalır: "47. ABD Başkanı".
 CUMLE_SONU_IMI = "\ufdd0"
 _BUYUKTEN_ONCE = re.compile(r"(?<![\w.,])(\d+(?:[.,:]\d+)*)\.(?=\s+([A-ZÇĞİÖŞÜÂÎÛ][^\n]{0,80}))")
-_ADRES_PARA = re.compile(r"(?:cad|cd|sok|sk|blv|apt)\.|(?:cadde|sokak|sokağ|yıl|tl|usd|eur|gbp)(?!\w)")
+_ADRES_PARA = re.compile(r"(?:cad|cd|sok|sk|blv|apt)\.|(?:cadde|sokak|sokağ|yıl|tl|try|usd|eur|gbp)(?!\w)")
 _ETKINLIK_ADI = re.compile(
     r"(?:[^\W_][\w'’-]*\.?\s+){1,8}?(?:(?:zirve|kupa|şampiyona|turnuva|toplantı|koşu|gece|buluşma)s|fuar|festival"
     r"|kongre|kurultay|çalıştay|konferans|ödül|şenli|oyun|gün|sempozyum|forum|yarış|olimpiyat|anma|maraton|seminer"
