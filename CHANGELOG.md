@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## Yayımlanmamış
+## 0.1.19 — TRY ve kur yazımları, ekli eksi sayı, büyük harften önceki sıra sayısı: Doruk Dumlu (#10, #11, #12, #13)
 
 - `TRY`, `TL` gibi okunur: `3.250,50 TRY` → "üç bin iki yüz elli lira elli kuruş" (önceden "üç bin iki yüz elli
   virgül elli tereye"), `100 TRY'den` → "yüz liradan", `USD/TRY` → "dolar/lira".
